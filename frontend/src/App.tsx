@@ -6,6 +6,19 @@ function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // in your React component
+  const [messages, setMessages] = useState<{ role: string; content: string }[]>([]);
+
+  async function send(text: string) {
+    const next = [...messages, { role: "user", content: text }];
+    const r = await fetch("http://localhost:3001/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: next }),
+    }).then((x) => x.json());
+    setMessages([...next, { role: "assistant", content: r.text }]);
+  }
+
   async function handleCheck() {
     setLoading(true);
 
@@ -27,7 +40,16 @@ function App() {
         {loading ? "Checking..." : "Check Backend"}
       </button>
 
+      <button onClick={() => send("What is an MCP server?")} >
+        Send Test
+      </button>
+
       <p>{message}</p>
+      <p>{messages.map((msg, i) => (
+        <div key={i}>
+          <strong>{msg.role}:</strong> {msg.content}
+        </div>
+      ))}</p>
     </main>
   );
 }
